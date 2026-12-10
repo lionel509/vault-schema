@@ -59,7 +59,10 @@ fn main() -> ExitCode {
     targets.retain(|t| seen.insert(t.path.clone()));
 
     let total = targets.len();
-    let texts: Vec<io::Result<String>> = targets.iter().map(|t| fs::read_to_string(&t.path)).collect();
+    let texts: Vec<io::Result<String>> = targets
+        .iter()
+        .map(|t| fs::read_to_string(&t.path))
+        .collect();
     // Rare tags are judged against every note in the scope, not only the targets.
     let tally = rare::count(&targets, &texts, &schema);
 
@@ -87,7 +90,11 @@ fn main() -> ExitCode {
 
     // The exit code is known before anything is printed. A closed stdout
     // (`| head`) stops the printing, not the run.
-    let exit = if problems.is_empty() { ExitCode::SUCCESS } else { ExitCode::from(1) };
+    let exit = if problems.is_empty() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    };
     let _ = report(&problems, total, bad_notes);
     exit
 }
@@ -98,7 +105,14 @@ fn report(problems: &[Problem], total: usize, bad_notes: usize) -> io::Result<()
     let mut out = BufWriter::new(io::stdout().lock());
     let mut counts = [0usize; 7];
     for p in problems {
-        writeln!(out, "{}:{}: {}: {}", p.path.display(), p.line, p.field, p.msg)?;
+        writeln!(
+            out,
+            "{}:{}: {}: {}",
+            p.path.display(),
+            p.line,
+            p.field,
+            p.msg
+        )?;
         if let Some(i) = KINDS.iter().position(|k| *k == p.kind) {
             counts[i] += 1;
         }

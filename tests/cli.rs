@@ -147,7 +147,11 @@ fn clean_vault_exits_0() {
     let d = &fx.0;
     put(d, "schema.md", SCHEMA);
     put(d, "Kitchen/Garlic Noodles.md", GOOD_RECIPE);
-    put(d, "Kitchen/Rice.md", "---\ntags: [kitchen, reference, rice]\n---\n# Rice\n");
+    put(
+        d,
+        "Kitchen/Rice.md",
+        "---\ntags: [kitchen, reference, rice]\n---\n# Rice\n",
+    );
     let o = run(d, &["schema.md", "Kitchen"]);
     assert_eq!(o.code, 0, "stdout:\n{}\nstderr:\n{}", o.stdout, o.stderr);
     assert_eq!(last_line(&o.stdout), "vault-schema: 0 problems in 2 notes");
@@ -158,7 +162,11 @@ fn unescaped_quote_reports_yaml_at_line() {
     let fx = fixture("quote");
     let d = &fx.0;
     put(d, "schema.md", SCHEMA);
-    put(d, "Kitchen/recipe.md", "---\ntags: [kitchen, recipe]\ntitle: \"a \"b\" c\"\n---\n");
+    put(
+        d,
+        "Kitchen/recipe.md",
+        "---\ntags: [kitchen, recipe]\ntitle: \"a \"b\" c\"\n---\n",
+    );
     let o = run(d, &["schema.md", "Kitchen"]);
     assert_eq!(o.code, 1, "stdout:\n{}", o.stdout);
     assert!(
@@ -180,7 +188,11 @@ fn duplicate_key_is_invalid_yaml() {
     );
     let o = run(d, &["schema.md", "Kitchen"]);
     assert_eq!(o.code, 1, "stdout:\n{}", o.stdout);
-    assert!(o.stdout.contains("frontmatter: invalid YAML"), "stdout:\n{}", o.stdout);
+    assert!(
+        o.stdout.contains("frontmatter: invalid YAML"),
+        "stdout:\n{}",
+        o.stdout
+    );
 }
 
 #[test]
@@ -188,7 +200,11 @@ fn unclosed_frontmatter() {
     let fx = fixture("unclosed");
     let d = &fx.0;
     put(d, "schema.md", SCHEMA);
-    put(d, "Kitchen/open.md", "---\ntags: [kitchen, recipe]\n# no closing fence\n");
+    put(
+        d,
+        "Kitchen/open.md",
+        "---\ntags: [kitchen, recipe]\n# no closing fence\n",
+    );
     let o = run(d, &["schema.md", "Kitchen"]);
     assert_eq!(o.code, 1, "stdout:\n{}", o.stdout);
     assert!(
@@ -235,7 +251,11 @@ created_date: 2026-10-01
         "stdout:\n{}",
         o.stdout
     );
-    assert!(!o.stdout.contains("created: missing"), "stdout:\n{}", o.stdout);
+    assert!(
+        !o.stdout.contains("created: missing"),
+        "stdout:\n{}",
+        o.stdout
+    );
 }
 
 #[test]
@@ -263,7 +283,11 @@ status: made
 ---
 "#,
     );
-    put(d, "Kitchen/twotypes.md", "---\ntags: [kitchen, recipe, reference]\n---\n");
+    put(
+        d,
+        "Kitchen/twotypes.md",
+        "---\ntags: [kitchen, recipe, reference]\n---\n",
+    );
     put(
         d,
         "Kitchen/topics.md",
@@ -279,7 +303,11 @@ status: made
         "4 topic tags, max 3",
         "tags: must be a list",
     ] {
-        assert!(o.stdout.contains(want), "missing {want:?}, stdout:\n{}", o.stdout);
+        assert!(
+            o.stdout.contains(want),
+            "missing {want:?}, stdout:\n{}",
+            o.stdout
+        );
     }
 }
 
@@ -288,7 +316,11 @@ fn field_rules() {
     let fx = fixture("fields");
     let d = &fx.0;
     put(d, "schema.md", SCHEMA);
-    put(d, "Kitchen/missing.md", "---\ntags: [kitchen, recipe]\nstatus: made\n---\n");
+    put(
+        d,
+        "Kitchen/missing.md",
+        "---\ntags: [kitchen, recipe]\nstatus: made\n---\n",
+    );
     put(
         d,
         "Kitchen/enum.md",
@@ -330,7 +362,11 @@ fn field_rules() {
         "created: empty (required for recipe)",
         "parts: want list, got string",
     ] {
-        assert!(o.stdout.contains(want), "missing {want:?}, stdout:\n{}", o.stdout);
+        assert!(
+            o.stdout.contains(want),
+            "missing {want:?}, stdout:\n{}",
+            o.stdout
+        );
     }
 }
 
@@ -346,7 +382,11 @@ fn outside_scope_global_only() {
     assert_eq!(last_line(&ok.stdout), "vault-schema: 0 problems in 1 notes");
     let bad = run(d, &["schema.md", "Broken.md"]);
     assert_eq!(bad.code, 1, "stdout:\n{}", bad.stdout);
-    assert!(bad.stdout.contains("frontmatter: invalid YAML"), "stdout:\n{}", bad.stdout);
+    assert!(
+        bad.stdout.contains("frontmatter: invalid YAML"),
+        "stdout:\n{}",
+        bad.stdout
+    );
 }
 
 #[test]
@@ -374,8 +414,16 @@ scopes:
 ```
 "#,
     );
-    put(d, "Kitchen/Baking/Bread.md", "---\ntags: [baking, recipe]\ncreated: 2026-10-01\n---\n");
-    put(d, "Kitchen/Soup.md", "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\n---\n");
+    put(
+        d,
+        "Kitchen/Baking/Bread.md",
+        "---\ntags: [baking, recipe]\ncreated: 2026-10-01\n---\n",
+    );
+    put(
+        d,
+        "Kitchen/Soup.md",
+        "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\n---\n",
+    );
     let o = run(d, &["schema.md", "Kitchen"]);
     assert_eq!(o.code, 0, "stdout:\n{}\nstderr:\n{}", o.stdout, o.stderr);
     assert_eq!(last_line(&o.stdout), "vault-schema: 0 problems in 2 notes");
@@ -386,7 +434,11 @@ fn summary_counts_by_kind() {
     let fx = fixture("summary");
     let d = &fx.0;
     put(d, "schema.md", SCHEMA);
-    put(d, "Kitchen/a.md", "---\ntags: [kitchen]\ntags: [recipe]\n---\n");
+    put(
+        d,
+        "Kitchen/a.md",
+        "---\ntags: [kitchen]\ntags: [recipe]\n---\n",
+    );
     put(
         d,
         "Kitchen/c.md",
@@ -447,17 +499,37 @@ fn schema_errors_exit_2() {
     for (file, text, want) in cases {
         put(d, file, text);
         let o = run(d, &[file, "Kitchen"]);
-        assert_eq!(o.code, 2, "{file}: stdout:\n{}\nstderr:\n{}", o.stdout, o.stderr);
-        assert!(o.stdout.is_empty(), "{file}: stdout not empty:\n{}", o.stdout);
-        assert!(o.stderr.contains("vault-schema: schema:"), "{file}: stderr:\n{}", o.stderr);
-        assert!(o.stderr.contains(want), "{file}: want {want:?}, stderr:\n{}", o.stderr);
+        assert_eq!(
+            o.code, 2,
+            "{file}: stdout:\n{}\nstderr:\n{}",
+            o.stdout, o.stderr
+        );
+        assert!(
+            o.stdout.is_empty(),
+            "{file}: stdout not empty:\n{}",
+            o.stdout
+        );
+        assert!(
+            o.stderr.contains("vault-schema: schema:"),
+            "{file}: stderr:\n{}",
+            o.stderr
+        );
+        assert!(
+            o.stderr.contains(want),
+            "{file}: want {want:?}, stderr:\n{}",
+            o.stderr
+        );
     }
     put(d, "schema.md", SCHEMA);
     let outside = std::env::temp_dir().to_string_lossy().into_owned();
     let o = run(d, &["schema.md", &outside]);
     assert_eq!(o.code, 2, "stdout:\n{}\nstderr:\n{}", o.stdout, o.stderr);
     assert!(o.stdout.is_empty(), "stdout not empty:\n{}", o.stdout);
-    assert!(o.stderr.contains("is outside the schema root"), "stderr:\n{}", o.stderr);
+    assert!(
+        o.stderr.contains("is outside the schema root"),
+        "stderr:\n{}",
+        o.stderr
+    );
 }
 
 #[test]
@@ -472,9 +544,16 @@ fn single_file_arg() {
     assert_eq!(last_line(&ok.stdout), "vault-schema: 0 problems in 1 notes");
     let bad = run(d, &["schema.md", "Kitchen/bad.md"]);
     assert_eq!(bad.code, 1, "stdout:\n{}", bad.stdout);
-    assert!(bad.stdout.contains("bad.md:2: frontmatter: invalid YAML"), "stdout:\n{}", bad.stdout);
+    assert!(
+        bad.stdout.contains("bad.md:2: frontmatter: invalid YAML"),
+        "stdout:\n{}",
+        bad.stdout
+    );
     assert!(!bad.stdout.contains("good.md"), "stdout:\n{}", bad.stdout);
-    assert_eq!(last_line(&bad.stdout), "vault-schema: 1 problems in 1 of 1 notes (yaml 1)");
+    assert_eq!(
+        last_line(&bad.stdout),
+        "vault-schema: 1 problems in 1 of 1 notes (yaml 1)"
+    );
 }
 
 #[test]
@@ -497,7 +576,11 @@ fn never_opens_skipped_paths() {
 
     // Liveness control: the poison is visible when the walk is allowed to see it.
     let control = run(&d, &["schema.md", "Kitchen/bad.md"]);
-    assert_eq!(control.code, 1, "control: poison must be visible\n{}", control.stdout);
+    assert_eq!(
+        control.code, 1,
+        "control: poison must be visible\n{}",
+        control.stdout
+    );
     fs::rename(d.join("Kitchen/bad.md"), d.join("Kitchen/bad.txt")).unwrap();
 
     // (a) Symlinks into the excluded folder are never followed.
@@ -505,8 +588,16 @@ fn never_opens_skipped_paths() {
     symlink("../Private", d.join("Kitchen/linkdir")).unwrap();
     for arg in [".", "Kitchen/link.md", "Kitchen/linkdir"] {
         let o = run(&d, &["schema.md", arg]);
-        assert_eq!(o.code, 0, "arg {arg:?}: stdout:\n{}\nstderr:\n{}", o.stdout, o.stderr);
-        assert!(!o.stdout.contains("n.md"), "arg {arg:?} leaked:\n{}", o.stdout);
+        assert_eq!(
+            o.code, 0,
+            "arg {arg:?}: stdout:\n{}\nstderr:\n{}",
+            o.stdout, o.stderr
+        );
+        assert!(
+            !o.stdout.contains("n.md"),
+            "arg {arg:?} leaked:\n{}",
+            o.stdout
+        );
     }
 
     // (b) Private is unreadable, so any read of it shows up as an io problem.
@@ -534,9 +625,26 @@ fn never_opens_skipped_paths() {
     forms.push(format!("{abs}/Private/deep/n.md"));
     for arg in &forms {
         let o = run(&d, &["schema.md", arg]);
-        assert_eq!(o.code, 0, "arg {arg:?}: stdout:\n{}\nstderr:\n{}", o.stdout, o.stderr);
-        for bad in ["n.md", "x.md", "y.md", "z.md", "t.md", "m.md", "excalidraw", "dir:"] {
-            assert!(!o.stdout.contains(bad), "arg {arg:?} leaked {bad}:\n{}", o.stdout);
+        assert_eq!(
+            o.code, 0,
+            "arg {arg:?}: stdout:\n{}\nstderr:\n{}",
+            o.stdout, o.stderr
+        );
+        for bad in [
+            "n.md",
+            "x.md",
+            "y.md",
+            "z.md",
+            "t.md",
+            "m.md",
+            "excalidraw",
+            "dir:",
+        ] {
+            assert!(
+                !o.stdout.contains(bad),
+                "arg {arg:?} leaked {bad}:\n{}",
+                o.stdout
+            );
         }
     }
 }
@@ -548,15 +656,27 @@ fn exclude_is_relative_to_root() {
     put(&vault, "schema.md", EXCLUDE_SCHEMA);
     put(&vault, "Kitchen/bad.md", POISON);
     let rel = run(&vault, &["schema.md", "Kitchen"]);
-    assert_eq!(rel.code, 1, "stdout:\n{}\nstderr:\n{}", rel.stdout, rel.stderr);
-    assert!(rel.stdout.contains("bad.md:2: frontmatter: invalid YAML"), "stdout:\n{}", rel.stdout);
+    assert_eq!(
+        rel.code, 1,
+        "stdout:\n{}\nstderr:\n{}",
+        rel.stdout, rel.stderr
+    );
+    assert!(
+        rel.stdout.contains("bad.md:2: frontmatter: invalid YAML"),
+        "stdout:\n{}",
+        rel.stdout
+    );
     let schema_abs = vault.join("schema.md");
     let note_abs = vault.join("Kitchen/bad.md");
     let abs = run(
         &vault,
         &[schema_abs.to_str().unwrap(), note_abs.to_str().unwrap()],
     );
-    assert_eq!(abs.code, 1, "stdout:\n{}\nstderr:\n{}", abs.stdout, abs.stderr);
+    assert_eq!(
+        abs.code, 1,
+        "stdout:\n{}\nstderr:\n{}",
+        abs.stdout, abs.stderr
+    );
 }
 
 const NESTED_SCHEMA: &str = r#"# Nested schema
@@ -589,15 +709,45 @@ fn nested_git_repos_are_skipped() {
     put(d, "Kitchen/Code/.git", "gitdir: y\n");
     put(d, "Kitchen/Code/bad.md", POISON);
     let all = run(d, &["schema.md", "."]);
-    assert_eq!(all.code, 1, "stdout:\n{}\nstderr:\n{}", all.stdout, all.stderr);
-    assert!(all.stdout.contains("Code/bad.md:2: frontmatter"), "stdout:\n{}", all.stdout);
-    assert!(!all.stdout.contains("proj/"), "proj reported:\n{}", all.stdout);
+    assert_eq!(
+        all.code, 1,
+        "stdout:\n{}\nstderr:\n{}",
+        all.stdout, all.stderr
+    );
+    assert!(
+        all.stdout.contains("Code/bad.md:2: frontmatter"),
+        "stdout:\n{}",
+        all.stdout
+    );
+    assert!(
+        !all.stdout.contains("proj/"),
+        "proj reported:\n{}",
+        all.stdout
+    );
     assert!(!all.stdout.contains("wt/"), "wt reported:\n{}", all.stdout);
-    assert!(all.stderr.contains("vault-schema: skipped ./Kitchen/proj (git repo)"), "stderr:\n{}", all.stderr);
-    assert!(all.stderr.contains("vault-schema: skipped ./Kitchen/wt (git repo)"), "stderr:\n{}", all.stderr);
+    assert!(
+        all.stderr
+            .contains("vault-schema: skipped ./Kitchen/proj (git repo)"),
+        "stderr:\n{}",
+        all.stderr
+    );
+    assert!(
+        all.stderr
+            .contains("vault-schema: skipped ./Kitchen/wt (git repo)"),
+        "stderr:\n{}",
+        all.stderr
+    );
     let one = run(d, &["schema.md", "Kitchen/wt/n.md"]);
-    assert_eq!(one.code, 0, "stdout:\n{}\nstderr:\n{}", one.stdout, one.stderr);
-    assert!(one.stderr.contains("skipped Kitchen/wt/n.md (git repo)"), "stderr:\n{}", one.stderr);
+    assert_eq!(
+        one.code, 0,
+        "stdout:\n{}\nstderr:\n{}",
+        one.stdout, one.stderr
+    );
+    assert!(
+        one.stderr.contains("skipped Kitchen/wt/n.md (git repo)"),
+        "stderr:\n{}",
+        one.stderr
+    );
 }
 
 #[test]
@@ -606,7 +756,11 @@ fn breaker_tags_are_case_insensitive_like_obsidian() {
     let fx = fixture("tagcase");
     let d = &fx.0;
     put(d, "schema.md", SCHEMA);
-    put(d, "Kitchen/Cap.md", "---\ntags: [Kitchen, Recipe]\ncreated: 2026-10-01\nstatus: made\n---\n");
+    put(
+        d,
+        "Kitchen/Cap.md",
+        "---\ntags: [Kitchen, Recipe]\ncreated: 2026-10-01\nstatus: made\n---\n",
+    );
     let o = run(d, &["schema.md", "Kitchen"]);
     assert_eq!(o.code, 0, "capitalised tags flagged:\n{}", o.stdout);
 }
@@ -622,7 +776,10 @@ fn breaker_sigpipe_does_not_panic() {
     put(
         d,
         "Kitchen/Many.md",
-        &format!("---\ntags: [kitchen, recipe, {}]\ncreated: 2026-10-01\nstatus: made\n---\n", tags.join(", ")),
+        &format!(
+            "---\ntags: [kitchen, recipe, {}]\ncreated: 2026-10-01\nstatus: made\n---\n",
+            tags.join(", ")
+        ),
     );
     let mut child = Command::new(bin())
         .current_dir(d)
@@ -635,7 +792,9 @@ fn breaker_sigpipe_does_not_panic() {
     {
         use std::io::{BufRead, BufReader};
         let mut first = String::new();
-        BufReader::new(child.stdout.take().unwrap()).read_line(&mut first).unwrap();
+        BufReader::new(child.stdout.take().unwrap())
+            .read_line(&mut first)
+            .unwrap();
     }
     let st = child.wait().unwrap();
     assert_ne!(st.code(), Some(101), "panicked on a closed stdout");
@@ -652,11 +811,27 @@ fn symlink_args_never_resolve_into_excluded() {
     symlink("../Private", d.join("Kitchen/linkdir")).unwrap();
     // Private is unreadable, so a resolve into it fails with permission denied.
     fs::set_permissions(d.join("Private"), fs::Permissions::from_mode(0o000)).unwrap();
-    for arg in ["Kitchen/link.md", "Kitchen/linkdir", "Kitchen/linkdir/deep/n.md"] {
+    for arg in [
+        "Kitchen/link.md",
+        "Kitchen/linkdir",
+        "Kitchen/linkdir/deep/n.md",
+    ] {
         let o = run(d, &["schema.md", arg]);
-        assert_eq!(o.code, 0, "arg {arg:?}: stdout:\n{}\nstderr:\n{}", o.stdout, o.stderr);
-        assert!(o.stderr.contains("skipped"), "arg {arg:?}: stderr:\n{}", o.stderr);
-        assert!(!o.stderr.contains("cannot resolve"), "arg {arg:?} resolved:\n{}", o.stderr);
+        assert_eq!(
+            o.code, 0,
+            "arg {arg:?}: stdout:\n{}\nstderr:\n{}",
+            o.stdout, o.stderr
+        );
+        assert!(
+            o.stderr.contains("skipped"),
+            "arg {arg:?}: stderr:\n{}",
+            o.stderr
+        );
+        assert!(
+            !o.stderr.contains("cannot resolve"),
+            "arg {arg:?} resolved:\n{}",
+            o.stderr
+        );
     }
 }
 
@@ -667,7 +842,10 @@ fn breaker_fifo_named_md_does_not_hang() {
     let d = &fx.0;
     put(d, "schema.md", SCHEMA);
     fs::create_dir_all(d.join("Kitchen")).unwrap();
-    let st = Command::new("mkfifo").arg(d.join("Kitchen/Pipe.md")).status().unwrap();
+    let st = Command::new("mkfifo")
+        .arg(d.join("Kitchen/Pipe.md"))
+        .status()
+        .unwrap();
     assert!(st.success());
     let mut child = Command::new(bin())
         .current_dir(d)
@@ -700,9 +878,16 @@ fn breaker_non_utf8_argument_is_exit_2_not_a_panic() {
     let mut bad = b"Kitchen/".to_vec();
     bad.push(0xff);
     bad.extend_from_slice(b".md");
-    let o = run_os(d, vec![OsString::from("schema.md"), OsString::from_vec(bad)]);
+    let o = run_os(
+        d,
+        vec![OsString::from("schema.md"), OsString::from_vec(bad)],
+    );
     // A panic exits 101. APFS refuses such a name, so exit 2 is the expected result.
-    assert_ne!(o.code, 101, "panicked on a non-UTF-8 argument:\n{}", o.stderr);
+    assert_ne!(
+        o.code, 101,
+        "panicked on a non-UTF-8 argument:\n{}",
+        o.stderr
+    );
     assert_ne!(o.code, -1, "killed by a signal:\n{}", o.stderr);
 }
 
@@ -711,7 +896,11 @@ fn breaker_values_check_ignores_a_mapping_value() {
     let fx = fixture("valmap");
     let d = &fx.0;
     put(d, "schema.md", SCHEMA);
-    put(d, "Kitchen/m.md", "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\nstatus: {x: made}\n---\n");
+    put(
+        d,
+        "Kitchen/m.md",
+        "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\nstatus: {x: made}\n---\n",
+    );
     let o = run(d, &["schema.md", "Kitchen"]);
     assert_eq!(o.code, 1, "a mapping passed a values list:\n{}", o.stdout);
 }
@@ -721,9 +910,17 @@ fn breaker_values_check_ignores_a_null_list_item() {
     let fx = fixture("valnull");
     let d = &fx.0;
     put(d, "schema.md", SCHEMA);
-    put(d, "Kitchen/n.md", "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\nstatus: [made, ~]\n---\n");
+    put(
+        d,
+        "Kitchen/n.md",
+        "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\nstatus: [made, ~]\n---\n",
+    );
     let o = run(d, &["schema.md", "Kitchen"]);
-    assert_eq!(o.code, 1, "a null list item passed a values list:\n{}", o.stdout);
+    assert_eq!(
+        o.code, 1,
+        "a null list item passed a values list:\n{}",
+        o.stdout
+    );
 }
 
 #[test]
@@ -732,9 +929,17 @@ fn breaker_line_number_for_spaced_colon_key() {
     let fx = fixture("spaced");
     let d = &fx.0;
     put(d, "schema.md", SCHEMA);
-    put(d, "Kitchen/Sp.md", "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\nstatus : nope\n---\n");
+    put(
+        d,
+        "Kitchen/Sp.md",
+        "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\nstatus : nope\n---\n",
+    );
     let o = run(d, &["schema.md", "Kitchen"]);
-    assert!(o.stdout.contains("Sp.md:4: status:"), "wrong line:\n{}", o.stdout);
+    assert!(
+        o.stdout.contains("Sp.md:4: status:"),
+        "wrong line:\n{}",
+        o.stdout
+    );
 }
 
 #[test]
@@ -743,9 +948,17 @@ fn breaker_line_number_for_quoted_key() {
     let fx = fixture("quotedkey");
     let d = &fx.0;
     put(d, "schema.md", SCHEMA);
-    put(d, "Kitchen/Qk.md", "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\n\"status\": nope\n---\n");
+    put(
+        d,
+        "Kitchen/Qk.md",
+        "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\n\"status\": nope\n---\n",
+    );
     let o = run(d, &["schema.md", "Kitchen"]);
-    assert!(o.stdout.contains("Qk.md:4: status:"), "wrong line:\n{}", o.stdout);
+    assert!(
+        o.stdout.contains("Qk.md:4: status:"),
+        "wrong line:\n{}",
+        o.stdout
+    );
 }
 
 #[test]
@@ -755,11 +968,18 @@ fn breaker_overlapping_args_report_each_note_once() {
     let d = &fx.0;
     put(d, "schema.md", SCHEMA);
     put(d, "Kitchen/Soup.md", GOOD_RECIPE);
-    put(d, "Kitchen/Bad.md", "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\nstatus: nope\n---\n");
+    put(
+        d,
+        "Kitchen/Bad.md",
+        "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\nstatus: nope\n---\n",
+    );
     let o = run(d, &["schema.md", "Kitchen", "Kitchen/Bad.md"]);
     let hits = o.stdout.lines().filter(|l| l.contains(": status:")).count();
     assert_eq!(hits, 1, "one bad note printed {hits} times:\n{}", o.stdout);
-    assert_eq!(last_line(&o.stdout), "vault-schema: 1 problems in 1 of 2 notes (value 1)");
+    assert_eq!(
+        last_line(&o.stdout),
+        "vault-schema: 1 problems in 1 of 2 notes (value 1)"
+    );
 }
 
 #[test]
@@ -773,8 +993,16 @@ fn breaker_scopes_differing_only_by_case_are_a_schema_error() {
         "# Schema\n\n```yaml\nroot: .\nscopes:\n  Kitchen:\n    domain: [kitchen]\n    types:\n      reference: {}\n  kitchen:\n    domain: [other]\n    types:\n      reference: {}\n```\n",
     );
     let o = run(d, &["schema.md", "Kitchen"]);
-    assert_eq!(o.code, 2, "two scopes for one folder accepted:\n{}", o.stdout);
-    assert!(o.stderr.contains("name the same folder"), "stderr:\n{}", o.stderr);
+    assert_eq!(
+        o.code, 2,
+        "two scopes for one folder accepted:\n{}",
+        o.stdout
+    );
+    assert!(
+        o.stderr.contains("name the same folder"),
+        "stderr:\n{}",
+        o.stderr
+    );
 }
 
 #[test]
@@ -782,16 +1010,40 @@ fn date_must_exist() {
     let fx = fixture("realdate");
     let d = &fx.0;
     put(d, "schema.md", SCHEMA);
-    for (i, date) in ["2026-02-31", "2026-04-31", "2026-01-32", "2025-02-29"].iter().enumerate() {
-        put(d, &format!("Kitchen/bad{i}.md"), &format!("---\ntags: [kitchen, recipe]\ncreated: {date}\nstatus: made\n---\n"));
+    for (i, date) in ["2026-02-31", "2026-04-31", "2026-01-32", "2025-02-29"]
+        .iter()
+        .enumerate()
+    {
+        put(
+            d,
+            &format!("Kitchen/bad{i}.md"),
+            &format!("---\ntags: [kitchen, recipe]\ncreated: {date}\nstatus: made\n---\n"),
+        );
     }
-    put(d, "Kitchen/ok1.md", "---\ntags: [kitchen, recipe]\ncreated: 2024-02-29\nstatus: made\n---\n");
-    put(d, "Kitchen/ok2.md", "---\ntags: [kitchen, recipe]\ncreated: 2026-12-31\nstatus: made\n---\n");
+    put(
+        d,
+        "Kitchen/ok1.md",
+        "---\ntags: [kitchen, recipe]\ncreated: 2024-02-29\nstatus: made\n---\n",
+    );
+    put(
+        d,
+        "Kitchen/ok2.md",
+        "---\ntags: [kitchen, recipe]\ncreated: 2026-12-31\nstatus: made\n---\n",
+    );
     let o = run(d, &["schema.md", "Kitchen"]);
     for date in ["2026-02-31", "2026-04-31", "2026-01-32", "2025-02-29"] {
-        assert!(o.stdout.contains(&format!("\"{date}\" is not a YYYY-MM-DD date")), "{date} accepted:\n{}", o.stdout);
+        assert!(
+            o.stdout
+                .contains(&format!("\"{date}\" is not a YYYY-MM-DD date")),
+            "{date} accepted:\n{}",
+            o.stdout
+        );
     }
-    assert!(!o.stdout.contains("ok1.md") && !o.stdout.contains("ok2.md"), "valid dates flagged:\n{}", o.stdout);
+    assert!(
+        !o.stdout.contains("ok1.md") && !o.stdout.contains("ok2.md"),
+        "valid dates flagged:\n{}",
+        o.stdout
+    );
 }
 
 #[test]
@@ -819,7 +1071,11 @@ fn breaker_closed_stderr_does_not_panic_during_skip_messages() {
     assert!(line.contains("(git repo)"), "first stderr line:\n{line}");
     drop(reader);
     let status = child.wait().expect("wait for vault-schema");
-    assert_eq!(status.code(), Some(0), "stderr closed early and the run did not exit 0");
+    assert_eq!(
+        status.code(),
+        Some(0),
+        "stderr closed early and the run did not exit 0"
+    );
 }
 
 #[test]
@@ -835,11 +1091,17 @@ fn breaker_types_differing_only_by_case_are_a_schema_error() {
     put(d, "Kitchen/a.md", "---\ntags: [kitchen, recipe]\n---\n");
     let o = run(d, &["schema.md", "Kitchen"]);
     assert_eq!(o.code, 2, "two types for one tag accepted:\n{}", o.stdout);
-    assert!(o.stderr.contains("recipe") && o.stderr.contains("Recipe"), "stderr:\n{}", o.stderr);
+    assert!(
+        o.stderr.contains("recipe") && o.stderr.contains("Recipe"),
+        "stderr:\n{}",
+        o.stderr
+    );
 }
 
 fn r3_schema_with_types(types: &str) -> String {
-    format!("# Schema\n\n```yaml\nroot: .\nscopes:\n  Kitchen:\n    domain: [kitchen]\n    types:\n{types}```\n")
+    format!(
+        "# Schema\n\n```yaml\nroot: .\nscopes:\n  Kitchen:\n    domain: [kitchen]\n    types:\n{types}```\n"
+    )
 }
 
 #[test]
@@ -847,22 +1109,54 @@ fn r3_type_names_must_be_tag_strings() {
     // A name with a stray space or invisible character never matches a real
     // tag, so its fields would be skipped without any error.
     let cases = [
-        ("trail", "      recipe: {}\n      \"recipe \": {status: {required: true}}\n"),
-        ("lead", "      recipe: {}\n      \" recipe\": {status: {required: true}}\n"),
-        ("nbsp", "      recipe: {}\n      \"recipe\u{a0}\": {status: {required: true}}\n"),
-        ("zwsp", "      recipe: {}\n      \"\u{200b}recipe\": {status: {required: true}}\n"),
+        (
+            "trail",
+            "      recipe: {}\n      \"recipe \": {status: {required: true}}\n",
+        ),
+        (
+            "lead",
+            "      recipe: {}\n      \" recipe\": {status: {required: true}}\n",
+        ),
+        (
+            "nbsp",
+            "      recipe: {}\n      \"recipe\u{a0}\": {status: {required: true}}\n",
+        ),
+        (
+            "zwsp",
+            "      recipe: {}\n      \"\u{200b}recipe\": {status: {required: true}}\n",
+        ),
         ("alone", "      \"recipe \": {}\n"),
     ];
     for (label, types) in cases {
         let fx = fixture(&format!("r3type-{label}"));
         let d = &fx.0;
         put(d, "schema.md", &r3_schema_with_types(types));
-        put(d, "Kitchen/Soup.md", "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\n---\n# Soup\n");
+        put(
+            d,
+            "Kitchen/Soup.md",
+            "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\n---\n# Soup\n",
+        );
         let o = run(d, &["schema.md", "Kitchen"]);
-        assert_eq!(o.code, 2, "{label}: stdout:\n{}\nstderr:\n{}", o.stdout, o.stderr);
-        assert!(o.stdout.is_empty(), "{label}: stdout not empty:\n{}", o.stdout);
-        assert!(o.stderr.contains("vault-schema: schema:"), "{label}: stderr:\n{}", o.stderr);
-        assert!(o.stderr.contains("Kitchen"), "{label}: stderr:\n{}", o.stderr);
+        assert_eq!(
+            o.code, 2,
+            "{label}: stdout:\n{}\nstderr:\n{}",
+            o.stdout, o.stderr
+        );
+        assert!(
+            o.stdout.is_empty(),
+            "{label}: stdout not empty:\n{}",
+            o.stdout
+        );
+        assert!(
+            o.stderr.contains("vault-schema: schema:"),
+            "{label}: stderr:\n{}",
+            o.stderr
+        );
+        assert!(
+            o.stderr.contains("Kitchen"),
+            "{label}: stderr:\n{}",
+            o.stderr
+        );
     }
 }
 
@@ -871,17 +1165,51 @@ fn r3_scope_under_a_repo_ancestor_is_checked() {
     // The umbrella layout: the vault root is its own repo and a scope sits below it.
     let fx = fixture("r3ancestor");
     let d = &fx.0;
-    put(d, "schema.md", "# Schema\n\n```yaml\nroot: .\nscopes:\n  Vault/Kitchen:\n    domain: [kitchen]\n    types:\n      recipe:\n        status: {required: true}\n```\n");
+    put(
+        d,
+        "schema.md",
+        "# Schema\n\n```yaml\nroot: .\nscopes:\n  Vault/Kitchen:\n    domain: [kitchen]\n    types:\n      recipe:\n        status: {required: true}\n```\n",
+    );
     put(d, "Vault/.git/HEAD", "ref\n");
-    put(d, "Vault/Kitchen/bad.md", "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\n---\n# Bad\n");
+    put(
+        d,
+        "Vault/Kitchen/bad.md",
+        "---\ntags: [kitchen, recipe]\ncreated: 2026-10-01\n---\n# Bad\n",
+    );
     let all = run(d, &["schema.md", "."]);
-    assert_eq!(all.code, 1, "stdout:\n{}\nstderr:\n{}", all.stdout, all.stderr);
-    assert!(all.stdout.contains("Vault/Kitchen/bad.md:1: status: missing (required for recipe)"), "stdout:\n{}", all.stdout);
-    assert!(!all.stderr.contains("skipped Vault"), "scope ancestor skipped:\n{}", all.stderr);
+    assert_eq!(
+        all.code, 1,
+        "stdout:\n{}\nstderr:\n{}",
+        all.stdout, all.stderr
+    );
+    assert!(
+        all.stdout
+            .contains("Vault/Kitchen/bad.md:1: status: missing (required for recipe)"),
+        "stdout:\n{}",
+        all.stdout
+    );
+    assert!(
+        !all.stderr.contains("skipped Vault"),
+        "scope ancestor skipped:\n{}",
+        all.stderr
+    );
     let one = run(d, &["schema.md", "Vault/Kitchen/bad.md"]);
-    assert_eq!(one.code, 1, "stdout:\n{}\nstderr:\n{}", one.stdout, one.stderr);
-    assert!(one.stdout.contains("Vault/Kitchen/bad.md:1: status: missing (required for recipe)"), "stdout:\n{}", one.stdout);
-    assert!(!one.stderr.contains("(git repo)"), "stderr:\n{}", one.stderr);
+    assert_eq!(
+        one.code, 1,
+        "stdout:\n{}\nstderr:\n{}",
+        one.stdout, one.stderr
+    );
+    assert!(
+        one.stdout
+            .contains("Vault/Kitchen/bad.md:1: status: missing (required for recipe)"),
+        "stdout:\n{}",
+        one.stdout
+    );
+    assert!(
+        !one.stderr.contains("(git repo)"),
+        "stderr:\n{}",
+        one.stderr
+    );
 }
 
 const RARE_SCHEMA: &str = r#"# Rare schema
@@ -905,20 +1233,52 @@ fn rare_fixture(name: &str) -> Fx {
     let d = &fx.0;
     put(d, "schema.md", RARE_SCHEMA);
     // zesty: a and b (b names it twice, still one note) = 2 notes.
-    put(d, "Kitchen/a.md", "---\ntags: [kitchen, recipe, zesty, pasta]\n---\n");
-    put(d, "Kitchen/b.md", "---\ntags: [kitchen, recipe, zesty, zesty, \"#Hearty\"]\n---\n");
+    put(
+        d,
+        "Kitchen/a.md",
+        "---\ntags: [kitchen, recipe, zesty, pasta]\n---\n",
+    );
+    put(
+        d,
+        "Kitchen/b.md",
+        "---\ntags: [kitchen, recipe, zesty, zesty, \"#Hearty\"]\n---\n",
+    );
     // hearty: b (via #Hearty), c, d = 3 notes, so it is clean everywhere.
-    put(d, "Kitchen/c.md", "---\ntags: [kitchen, recipe, hearty]\n---\n");
-    put(d, "Kitchen/d.md", "---\ntags: [kitchen, recipe, hearty]\n---\n");
+    put(
+        d,
+        "Kitchen/c.md",
+        "---\ntags: [kitchen, recipe, hearty]\n---\n",
+    );
+    put(
+        d,
+        "Kitchen/d.md",
+        "---\ntags: [kitchen, recipe, hearty]\n---\n",
+    );
     // bakery is a domain tag: used once, never rare.
     put(d, "Kitchen/e.md", "---\ntags: [bakery, recipe]\n---\n");
     // Excluded folder: its zesty notes must not count toward k.
-    put(d, "Kitchen/Archive/x1.md", "---\ntags: [kitchen, recipe, zesty]\n---\n");
-    put(d, "Kitchen/Archive/x2.md", "---\ntags: [kitchen, recipe, zesty]\n---\n");
-    put(d, "Kitchen/Archive/x3.md", "---\ntags: [kitchen, recipe, zesty]\n---\n");
+    put(
+        d,
+        "Kitchen/Archive/x1.md",
+        "---\ntags: [kitchen, recipe, zesty]\n---\n",
+    );
+    put(
+        d,
+        "Kitchen/Archive/x2.md",
+        "---\ntags: [kitchen, recipe, zesty]\n---\n",
+    );
+    put(
+        d,
+        "Kitchen/Archive/x3.md",
+        "---\ntags: [kitchen, recipe, zesty]\n---\n",
+    );
     // Nested repo under the scope: its notes must not count toward k either.
     put(d, "Kitchen/Sub/.git/HEAD", "ref\n");
-    put(d, "Kitchen/Sub/s1.md", "---\ntags: [kitchen, recipe, zesty]\n---\n");
+    put(
+        d,
+        "Kitchen/Sub/s1.md",
+        "---\ntags: [kitchen, recipe, zesty]\n---\n",
+    );
     fx
 }
 
@@ -933,12 +1293,23 @@ fn rare_topic_tags_used_below_min_uses_are_flagged() {
         "Kitchen/b.md:2: tags: \"zesty\" is used by 2 notes and isn't in the topic list — reuse an existing tag, or add it to the schema's topics",
         "Kitchen/b.md:2: tags: \"#Hearty\": drop the #",
     ] {
-        assert!(o.stdout.contains(want), "missing {want:?}, stdout:\n{}", o.stdout);
+        assert!(
+            o.stdout.contains(want),
+            "missing {want:?}, stdout:\n{}",
+            o.stdout
+        );
     }
     for clean in ["pasta", "hearty", "bakery", "Archive", "Sub"] {
-        assert!(!o.stdout.contains(clean), "{clean} must not be flagged or named:\n{}", o.stdout);
+        assert!(
+            !o.stdout.contains(clean),
+            "{clean} must not be flagged or named:\n{}",
+            o.stdout
+        );
     }
-    assert_eq!(last_line(&o.stdout), "vault-schema: 3 problems in 2 of 5 notes (tags 1, rare 2)");
+    assert_eq!(
+        last_line(&o.stdout),
+        "vault-schema: 3 problems in 2 of 5 notes (tags 1, rare 2)"
+    );
 }
 
 #[test]
@@ -947,13 +1318,22 @@ fn rare_single_file_counts_the_whole_scope() {
     let d = &fx.0;
     // One note of the pair: k must still be 2, counted from the scope.
     let bad = run(d, &["schema.md", "Kitchen/a.md"]);
-    assert_eq!(bad.code, 1, "stdout:\n{}\nstderr:\n{}", bad.stdout, bad.stderr);
+    assert_eq!(
+        bad.code, 1,
+        "stdout:\n{}\nstderr:\n{}",
+        bad.stdout, bad.stderr
+    );
     assert!(
-        bad.stdout.contains("Kitchen/a.md:2: tags: \"zesty\" is used by 2 notes and isn't in the topic list"),
+        bad.stdout.contains(
+            "Kitchen/a.md:2: tags: \"zesty\" is used by 2 notes and isn't in the topic list"
+        ),
         "stdout:\n{}",
         bad.stdout
     );
-    assert_eq!(last_line(&bad.stdout), "vault-schema: 1 problems in 1 of 1 notes (rare 1)");
+    assert_eq!(
+        last_line(&bad.stdout),
+        "vault-schema: 1 problems in 1 of 1 notes (rare 1)"
+    );
     // The counting walk is quiet: no skip notices for the nested repo.
     assert!(!bad.stderr.contains("git repo"), "stderr:\n{}", bad.stderr);
     // A tag used by 3 notes in the scope is clean for one note alone.
@@ -972,9 +1352,21 @@ fn rare_schema_errors_exit_2() {
         ("negative.md", "min_uses: -1", "min_uses"),
         ("fraction.md", "min_uses: 2.5", "min_uses"),
         ("text.md", "min_uses: many", "min_uses"),
-        ("domain-topic.md", "min_uses: 3\n    topics: [kitchen]", "also a domain or type tag"),
-        ("type-topic.md", "min_uses: 3\n    topics: [Recipe]", "also a domain or type tag"),
-        ("space-topic.md", "min_uses: 2\n    topics: [\"noodles \"]", "topic"),
+        (
+            "domain-topic.md",
+            "min_uses: 3\n    topics: [kitchen]",
+            "also a domain or type tag",
+        ),
+        (
+            "type-topic.md",
+            "min_uses: 3\n    topics: [Recipe]",
+            "also a domain or type tag",
+        ),
+        (
+            "space-topic.md",
+            "min_uses: 2\n    topics: [\"noodles \"]",
+            "topic",
+        ),
     ];
     for (file, body, want) in cases {
         let text = format!(
@@ -982,10 +1374,26 @@ fn rare_schema_errors_exit_2() {
         );
         put(d, file, &text);
         let o = run(d, &[file, "Kitchen"]);
-        assert_eq!(o.code, 2, "{file}: stdout:\n{}\nstderr:\n{}", o.stdout, o.stderr);
-        assert!(o.stdout.is_empty(), "{file}: stdout not empty:\n{}", o.stdout);
-        assert!(o.stderr.contains("vault-schema: schema:"), "{file}: stderr:\n{}", o.stderr);
-        assert!(o.stderr.contains(want), "{file}: want {want:?}, stderr:\n{}", o.stderr);
+        assert_eq!(
+            o.code, 2,
+            "{file}: stdout:\n{}\nstderr:\n{}",
+            o.stdout, o.stderr
+        );
+        assert!(
+            o.stdout.is_empty(),
+            "{file}: stdout not empty:\n{}",
+            o.stdout
+        );
+        assert!(
+            o.stderr.contains("vault-schema: schema:"),
+            "{file}: stderr:\n{}",
+            o.stderr
+        );
+        assert!(
+            o.stderr.contains(want),
+            "{file}: want {want:?}, stderr:\n{}",
+            o.stderr
+        );
     }
 }
 
@@ -994,13 +1402,27 @@ fn rare_nested_scope_notes_do_not_count_for_parent() {
     // The parent scope counts only its own notes; K.md belongs to the child scope.
     let fx = fixture("rare-nested");
     let d = &fx.0;
-    put(d, "schema.md", "# Nested\n\n```yaml\nroot: .\nscopes:\n  vault:\n    domain: [kitchen, bakery]\n    min_uses: 2\n    types:\n      recipe: {}\n      reference: {}\n  vault/Kitchen:\n    domain: [kitchen, bakery]\n    types:\n      recipe: {}\n      reference: {}\n```\n");
-    put(d, "vault/P.md", "---\ntags: [kitchen, recipe, zesty]\n---\n");
-    put(d, "vault/Kitchen/K.md", "---\ntags: [kitchen, recipe, zesty]\n---\n");
+    put(
+        d,
+        "schema.md",
+        "# Nested\n\n```yaml\nroot: .\nscopes:\n  vault:\n    domain: [kitchen, bakery]\n    min_uses: 2\n    types:\n      recipe: {}\n      reference: {}\n  vault/Kitchen:\n    domain: [kitchen, bakery]\n    types:\n      recipe: {}\n      reference: {}\n```\n",
+    );
+    put(
+        d,
+        "vault/P.md",
+        "---\ntags: [kitchen, recipe, zesty]\n---\n",
+    );
+    put(
+        d,
+        "vault/Kitchen/K.md",
+        "---\ntags: [kitchen, recipe, zesty]\n---\n",
+    );
     let o = run(d, &["schema.md", "vault/P.md"]);
     assert_eq!(o.code, 1, "stdout:\n{}\nstderr:\n{}", o.stdout, o.stderr);
     assert!(
-        o.stdout.contains("vault/P.md:2: tags: \"zesty\" is used by 1 note and isn't in the topic list"),
+        o.stdout.contains(
+            "vault/P.md:2: tags: \"zesty\" is used by 1 note and isn't in the topic list"
+        ),
         "stdout:\n{}",
         o.stdout
     );

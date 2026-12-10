@@ -12,8 +12,8 @@ use std::fs;
 use std::io;
 use std::path::PathBuf;
 
-use crate::check::{note_tags, Problem};
-use crate::schema::{scope_index, Schema};
+use crate::check::{Problem, note_tags};
+use crate::schema::{Schema, scope_index};
 use crate::walk::{self, Target};
 
 /// Per scope (by index): how many notes use each tag, and how many notes in
@@ -46,7 +46,10 @@ impl Tally {
 /// stderr only.
 pub fn count(targets: &[Target], texts: &[io::Result<String>], s: &Schema) -> Tally {
     let n = s.scopes.len();
-    let mut tally = Tally { counts: vec![HashMap::new(); n], unknown: vec![0; n] };
+    let mut tally = Tally {
+        counts: vec![HashMap::new(); n],
+        unknown: vec![0; n],
+    };
     for (t, text) in targets.iter().zip(texts) {
         if let Some(i) = scope_index(s, &t.rel_lc) {
             match text {
@@ -66,7 +69,10 @@ pub fn count(targets: &[Target], texts: &[io::Result<String>], s: &Schema) -> Ta
         if s.scopes[idx].min_uses.is_none() {
             continue;
         }
-        let Some(anchor) = targets.iter().find(|t| scope_index(s, &t.rel_lc) == Some(idx)) else {
+        let Some(anchor) = targets
+            .iter()
+            .find(|t| scope_index(s, &t.rel_lc) == Some(idx))
+        else {
             continue;
         };
         // The scope folder, spelled as the disk has it: the anchor's first
@@ -80,12 +86,24 @@ pub fn count(targets: &[Target], texts: &[io::Result<String>], s: &Schema) -> Ta
 
         let mut found = Vec::new();
         let mut walk_problems = Vec::new();
-        walk::walk_dir(&dir, &s.scopes[idx].path, &dir_rel, s, &mut found, &mut walk_problems, false);
+        walk::walk_dir(
+            &dir,
+            &s.scopes[idx].path,
+            &dir_rel,
+            s,
+            &mut found,
+            &mut walk_problems,
+            false,
+        );
         if !walk_problems.is_empty() {
             // Notes we could not list may use any tag, so no tag is known to be rare.
             tally.unknown[idx] = usize::MAX;
             for p in &walk_problems {
-                say!("vault-schema: rare count for {}: {}", p.path.display(), p.msg);
+                say!(
+                    "vault-schema: rare count for {}: {}",
+                    p.path.display(),
+                    p.msg
+                );
             }
         }
         for t in found {
@@ -96,7 +114,11 @@ pub fn count(targets: &[Target], texts: &[io::Result<String>], s: &Schema) -> Ta
                 Ok(text) => tally.add(s, idx, &text),
                 Err(e) => {
                     tally.unknown[idx] = tally.unknown[idx].saturating_add(1);
-                    say!("vault-schema: rare count skipped {}: {}", t.display.display(), e);
+                    say!(
+                        "vault-schema: rare count skipped {}: {}",
+                        t.display.display(),
+                        e
+                    );
                 }
             }
         }
