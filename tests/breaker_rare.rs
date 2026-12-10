@@ -31,7 +31,9 @@ fn run(dir: &Path, args: &[&str]) -> Out {
 }
 
 fn restore(p: &Path) {
-    let Ok(m) = fs::symlink_metadata(p) else { return };
+    let Ok(m) = fs::symlink_metadata(p) else {
+        return;
+    };
     if m.is_dir() {
         let _ = fs::set_permissions(p, fs::Permissions::from_mode(0o755));
         if let Ok(rd) = fs::read_dir(p) {
@@ -82,9 +84,21 @@ fn breaker_invalid_yaml_note_still_counts_toward_k() {
     let fx = fixture("b1-yaml");
     let d = &fx.0;
     put(d, "schema.md", &schema("3", ""));
-    put(d, "vault/Kitchen/Soup.md", "---\ntags: [kitchen, recipe, zesty]\n---\n");
-    put(d, "vault/Kitchen/Clean.md", "---\ntags: [kitchen, recipe, zesty]\n---\n");
-    put(d, "vault/Kitchen/Broken.md", "---\ntags: [kitchen, recipe, zesty\n---\n");
+    put(
+        d,
+        "vault/Kitchen/Soup.md",
+        "---\ntags: [kitchen, recipe, zesty]\n---\n",
+    );
+    put(
+        d,
+        "vault/Kitchen/Clean.md",
+        "---\ntags: [kitchen, recipe, zesty]\n---\n",
+    );
+    put(
+        d,
+        "vault/Kitchen/Broken.md",
+        "---\ntags: [kitchen, recipe, zesty\n---\n",
+    );
     let o = run(d, &["schema.md", "vault/Kitchen"]);
     assert!(
         !o.stdout.contains("isn't in the topic list"),
@@ -101,15 +115,39 @@ fn breaker_single_file_does_not_report_unreadable_sibling() {
     let fx = fixture("b2-locked");
     let d = &fx.0;
     put(d, "schema.md", &schema("2", ""));
-    put(d, "vault/Kitchen/Soup.md", "---\ntags: [kitchen, recipe, pasta]\n---\n");
-    put(d, "vault/Kitchen/Clean.md", "---\ntags: [kitchen, recipe, pasta]\n---\n");
-    put(d, "vault/Kitchen/Locked.md", "---\ntags: [kitchen, recipe]\n---\n");
-    fs::set_permissions(d.join("vault/Kitchen/Locked.md"), fs::Permissions::from_mode(0o000)).unwrap();
+    put(
+        d,
+        "vault/Kitchen/Soup.md",
+        "---\ntags: [kitchen, recipe, pasta]\n---\n",
+    );
+    put(
+        d,
+        "vault/Kitchen/Clean.md",
+        "---\ntags: [kitchen, recipe, pasta]\n---\n",
+    );
+    put(
+        d,
+        "vault/Kitchen/Locked.md",
+        "---\ntags: [kitchen, recipe]\n---\n",
+    );
+    fs::set_permissions(
+        d.join("vault/Kitchen/Locked.md"),
+        fs::Permissions::from_mode(0o000),
+    )
+    .unwrap();
     let o = run(d, &["schema.md", "vault/Kitchen/Soup.md"]);
     assert_eq!(o.code, 0, "stdout:\n{}\nstderr:\n{}", o.stdout, o.stderr);
     assert!(!o.stdout.contains("Locked.md"), "stdout:\n{}", o.stdout);
-    assert!(!o.stdout.contains("0 of 1"), "summary contradicts itself:\n{}", o.stdout);
-    fs::set_permissions(d.join("vault/Kitchen/Locked.md"), fs::Permissions::from_mode(0o644)).unwrap();
+    assert!(
+        !o.stdout.contains("0 of 1"),
+        "summary contradicts itself:\n{}",
+        o.stdout
+    );
+    fs::set_permissions(
+        d.join("vault/Kitchen/Locked.md"),
+        fs::Permissions::from_mode(0o644),
+    )
+    .unwrap();
 }
 
 /// B3: a topic typed with a stray space never matches its tag, and the
@@ -119,7 +157,11 @@ fn breaker_topic_with_stray_space_does_not_go_silently_rare() {
     let fx = fixture("b3-space");
     let d = &fx.0;
     put(d, "schema.md", &schema("2", "\"noodles \""));
-    put(d, "vault/Kitchen/N1.md", "---\ntags: [kitchen, recipe, noodles]\n---\n");
+    put(
+        d,
+        "vault/Kitchen/N1.md",
+        "---\ntags: [kitchen, recipe, noodles]\n---\n",
+    );
     let o = run(d, &["schema.md", "vault/Kitchen/N1.md"]);
     assert!(
         o.code == 2 || !o.stdout.contains("isn't in the topic list"),
@@ -137,9 +179,21 @@ fn rare_count_ignores_unreadable_subfolder() {
     let fx = fixture("subfolder-locked");
     let d = &fx.0;
     put(d, "schema.md", &schema("2", ""));
-    put(d, "vault/Kitchen/Soup.md", "---\ntags: [kitchen, recipe, pasta]\n---\n");
-    put(d, "vault/Kitchen/Clean.md", "---\ntags: [kitchen, recipe, pasta]\n---\n");
-    put(d, "vault/Kitchen/Locked/x.md", "---\ntags: [kitchen, recipe]\n---\n");
+    put(
+        d,
+        "vault/Kitchen/Soup.md",
+        "---\ntags: [kitchen, recipe, pasta]\n---\n",
+    );
+    put(
+        d,
+        "vault/Kitchen/Clean.md",
+        "---\ntags: [kitchen, recipe, pasta]\n---\n",
+    );
+    put(
+        d,
+        "vault/Kitchen/Locked/x.md",
+        "---\ntags: [kitchen, recipe]\n---\n",
+    );
     let locked = d.join("vault/Kitchen/Locked");
     fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
     let o = run(d, &["schema.md", "vault/Kitchen/Soup.md"]);

@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use yaml_rust2::yaml::Hash;
 use yaml_rust2::{Yaml, YamlLoader};
 
-use crate::schema::{norm_tag, scalar_str, scope_index, Field, Kind, Schema, Scope};
+use crate::schema::{Field, Kind, Schema, Scope, norm_tag, scalar_str, scope_index};
 use crate::walk::Target;
 
 pub struct Problem {
@@ -16,8 +16,21 @@ pub struct Problem {
     pub kind: &'static str,
 }
 
-fn push(out: &mut Vec<Problem>, t: &Target, line: usize, field: &str, msg: String, kind: &'static str) {
-    out.push(Problem { path: t.display.clone(), line, field: field.to_string(), msg, kind });
+fn push(
+    out: &mut Vec<Problem>,
+    t: &Target,
+    line: usize,
+    field: &str,
+    msg: String,
+    kind: &'static str,
+) {
+    out.push(Problem {
+        path: t.display.clone(),
+        line,
+        field: field.to_string(),
+        msg,
+        kind,
+    });
 }
 
 /// File line of the first frontmatter line that starts with `<key>:`, where
@@ -28,7 +41,8 @@ fn key_line(fm: &[&str], key: &str) -> usize {
     fm.iter()
         .position(|l| {
             forms.iter().any(|k| {
-                l.strip_prefix(k.as_str()).is_some_and(|r| r.trim_start_matches(' ').starts_with(':'))
+                l.strip_prefix(k.as_str())
+                    .is_some_and(|r| r.trim_start_matches(' ').starts_with(':'))
             })
         })
         .map_or(1, |i| i + 2)
@@ -63,7 +77,7 @@ fn is_date(x: &str) -> bool {
     let y: u32 = x[0..4].parse().unwrap_or(0);
     let m: u32 = x[5..7].parse().unwrap_or(0);
     let d: u32 = x[8..10].parse().unwrap_or(0);
-    let leap = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);
+    let leap = y.is_multiple_of(4) && (!y.is_multiple_of(100) || y.is_multiple_of(400));
     let days = match m {
         2 if leap => 29,
         2 => 28,
@@ -141,21 +155,47 @@ pub fn check_note(t: &Target, text: &str, s: &Schema) -> Vec<Problem> {
     let mut fm = Hash::new();
     let has_fm = lines.first() == Some(&"---");
     if has_fm {
-        let Some(close) = lines.iter().skip(1).position(|l| *l == "---").map(|i| i + 1) else {
-            push(&mut out, t, 1, "frontmatter", "no closing ---".into(), "yaml");
+        let Some(close) = lines
+            .iter()
+            .skip(1)
+            .position(|l| *l == "---")
+            .map(|i| i + 1)
+        else {
+            push(
+                &mut out,
+                t,
+                1,
+                "frontmatter",
+                "no closing ---".into(),
+                "yaml",
+            );
             return out;
         };
         fm_lines = lines[1..close].to_vec();
         match YamlLoader::load_from_str(&fm_lines.join("\n")) {
             Err(e) => {
-                push(&mut out, t, e.marker().line() + 1, "frontmatter", format!("invalid YAML: {}", e.info()), "yaml");
+                push(
+                    &mut out,
+                    t,
+                    e.marker().line() + 1,
+                    "frontmatter",
+                    format!("invalid YAML: {}", e.info()),
+                    "yaml",
+                );
                 return out;
             }
             Ok(docs) => match docs.into_iter().next() {
                 None | Some(Yaml::Null) => {}
                 Some(Yaml::Hash(h)) => fm = h,
                 Some(_) => {
-                    push(&mut out, t, 1, "frontmatter", "not a mapping".into(), "yaml");
+                    push(
+                        &mut out,
+                        t,
+                        1,
+                        "frontmatter",
+                        "not a mapping".into(),
+                        "yaml",
+                    );
                     return out;
                 }
             },
@@ -166,7 +206,14 @@ pub fn check_note(t: &Target, text: &str, s: &Schema) -> Vec<Problem> {
     for (alias, canon) in &s.synonyms {
         if field(&fm, alias).is_some() {
             let line = key_line(&fm_lines, alias);
-            push(&mut out, t, line, alias, format!("use `{canon}`"), "synonym");
+            push(
+                &mut out,
+                t,
+                line,
+                alias,
+                format!("use `{canon}`"),
+                "synonym",
+            );
         }
     }
 
@@ -181,17 +228,38 @@ pub fn check_note(t: &Target, text: &str, s: &Schema) -> Vec<Problem> {
                     match item {
                         Yaml::String(x) => match x.strip_prefix('#') {
                             Some(rest) => {
-                                push(&mut out, t, tags_line, "tags", format!("\"{x}\": drop the #"), "tags");
+                                push(
+                                    &mut out,
+                                    t,
+                                    tags_line,
+                                    "tags",
+                                    format!("\"{x}\": drop the #"),
+                                    "tags",
+                                );
                                 tv.push(rest.to_lowercase());
                             }
                             None => tv.push(x.to_lowercase()),
                         },
-                        other => push(&mut out, t, tags_line, "tags", format!("{}: not a string", show(other)), "tags"),
+                        other => push(
+                            &mut out,
+                            t,
+                            tags_line,
+                            "tags",
+                            format!("{}: not a string", show(other)),
+                            "tags",
+                        ),
                     }
                 }
                 tags = Some(tv);
             }
-            _ => push(&mut out, t, tags_line, "tags", "must be a list".into(), "tags"),
+            _ => push(
+                &mut out,
+                t,
+                tags_line,
+                "tags",
+                "must be a list".into(),
+                "tags",
+            ),
         }
     }
 
@@ -211,21 +279,61 @@ pub fn check_note(t: &Target, text: &str, s: &Schema) -> Vec<Problem> {
 
             let domain_hits: Vec<&String> = tv.iter().filter(|x| in_domain(x)).collect();
             match domain_hits.len() {
-                0 => push(&mut out, t, tags_line, "tags", format!("no domain tag (one of: {})", sc.domain.join(", ")), "tags"),
+                0 => push(
+                    &mut out,
+                    t,
+                    tags_line,
+                    "tags",
+                    format!("no domain tag (one of: {})", sc.domain.join(", ")),
+                    "tags",
+                ),
                 1 => {}
-                n => push(&mut out, t, tags_line, "tags", format!("{n} domain tags ({}), want 1", join(&domain_hits)), "tags"),
+                n => push(
+                    &mut out,
+                    t,
+                    tags_line,
+                    "tags",
+                    format!("{n} domain tags ({}), want 1", join(&domain_hits)),
+                    "tags",
+                ),
             }
 
             let type_hits: Vec<&String> = tv.iter().filter(|x| in_types(x)).collect();
             match type_hits.len() {
-                0 => push(&mut out, t, tags_line, "tags", format!("no content-type tag (one of: {})", type_names.join(", ")), "tags"),
-                1 => content_type = type_names.iter().copied().find(|n| n.to_lowercase() == type_hits[0].as_str()),
-                n => push(&mut out, t, tags_line, "tags", format!("{n} content-type tags ({}), want 1", join(&type_hits)), "tags"),
+                0 => push(
+                    &mut out,
+                    t,
+                    tags_line,
+                    "tags",
+                    format!("no content-type tag (one of: {})", type_names.join(", ")),
+                    "tags",
+                ),
+                1 => {
+                    content_type = type_names
+                        .iter()
+                        .copied()
+                        .find(|n| n.to_lowercase() == type_hits[0].as_str())
+                }
+                n => push(
+                    &mut out,
+                    t,
+                    tags_line,
+                    "tags",
+                    format!("{n} content-type tags ({}), want 1", join(&type_hits)),
+                    "tags",
+                ),
             }
 
             let topics = tv.iter().filter(|x| !in_domain(x) && !in_types(x)).count();
             if topics > sc.max_topic {
-                push(&mut out, t, tags_line, "tags", format!("{topics} topic tags, max {}", sc.max_topic), "tags");
+                push(
+                    &mut out,
+                    t,
+                    tags_line,
+                    "tags",
+                    format!("{topics} topic tags, max {}", sc.max_topic),
+                    "tags",
+                );
             }
         }
     }
@@ -264,12 +372,26 @@ fn check_field(
     match field(fm, fname) {
         None => {
             if spec.required && !alias_present {
-                push(out, t, 1, fname, format!("missing (required for {ty})"), "required");
+                push(
+                    out,
+                    t,
+                    1,
+                    fname,
+                    format!("missing (required for {ty})"),
+                    "required",
+                );
             }
         }
         Some(Yaml::Null) => {
             if spec.required {
-                push(out, t, line, fname, format!("empty (required for {ty})"), "required");
+                push(
+                    out,
+                    t,
+                    line,
+                    fname,
+                    format!("empty (required for {ty})"),
+                    "required",
+                );
             }
         }
         Some(v) => {
@@ -289,7 +411,18 @@ fn check_field(
                     // A null, map or nested list is never one of the allowed scalars.
                     let ok = scalar_str(item).is_some_and(|s| allowed.contains(&s));
                     if !ok {
-                        push(out, t, line, fname, format!("\"{}\" not allowed (one of: {})", show(item), allowed.join(", ")), "value");
+                        push(
+                            out,
+                            t,
+                            line,
+                            fname,
+                            format!(
+                                "\"{}\" not allowed (one of: {})",
+                                show(item),
+                                allowed.join(", ")
+                            ),
+                            "value",
+                        );
                     }
                 }
             }

@@ -165,7 +165,10 @@ pub fn load(path: &Path) -> Result<Schema, String> {
         let name = key(k)?;
         let path = rel_path(name, "scope path")?;
         if let Some(prev) = scopes.iter().find(|s| s.path == lc(&path)) {
-            return Err(format!("schema: scope {} and {name} name the same folder", prev.name));
+            return Err(format!(
+                "schema: scope {} and {name} name the same folder",
+                prev.name
+            ));
         }
         let mut domain = None;
         let mut types = None;
@@ -194,14 +197,18 @@ pub fn load(path: &Path) -> Result<Schema, String> {
         // rather than let it pass silently.
         for raw in &topics {
             if raw.trim() != raw || norm_tag(raw).is_empty() {
-                return Err(format!("schema: topic \"{raw}\" in {where_} is empty or has leading/trailing spaces"));
+                return Err(format!(
+                    "schema: topic \"{raw}\" in {where_} is empty or has leading/trailing spaces"
+                ));
             }
         }
         let topics: Vec<String> = topics.iter().map(|t| norm_tag(t)).collect();
         for t in &topics {
             let is_type = types.iter().any(|(n, _)| n.to_lowercase() == *t);
             if domain.contains(t) || is_type {
-                return Err(format!("schema: topic {t} in {where_} is also a domain or type tag"));
+                return Err(format!(
+                    "schema: topic {t} in {where_} is also a domain or type tag"
+                ));
             }
         }
         scopes.push(Scope {
@@ -228,8 +235,8 @@ pub fn load(path: &Path) -> Result<Schema, String> {
     let base = normalise(&logical_cwd()?.join(path));
     let dir = base.parent().unwrap_or(Path::new("/"));
     let root_abs = normalise(&dir.join(&root));
-    let root_canon = fs::canonicalize(&root_abs)
-        .map_err(|e| format!("schema: root {root} not found: {e}"))?;
+    let root_canon =
+        fs::canonicalize(&root_abs).map_err(|e| format!("schema: root {root} not found: {e}"))?;
 
     Ok(Schema {
         root_disp: root_abs.display().to_string(),
@@ -285,7 +292,10 @@ fn positive(v: &Yaml, what: &str) -> Result<usize, String> {
 fn key(k: &Yaml) -> Result<&str, String> {
     match k {
         Yaml::String(s) => Ok(s),
-        other => Err(format!("schema: non-string key {}", scalar_str(other).unwrap_or_else(|| "?".into()))),
+        other => Err(format!(
+            "schema: non-string key {}",
+            scalar_str(other).unwrap_or_else(|| "?".into())
+        )),
     }
 }
 
@@ -360,15 +370,24 @@ fn parse_types(v: &Yaml, scope: &str) -> Result<Types, String> {
         let tname = key(tk)?.to_string();
         // A type name is a tag, and a real tag holds only these characters.
         // Any other character would make the type match no note at all.
-        if tname.is_empty() || tname.chars().any(|c| !(c.is_alphanumeric() || matches!(c, '_' | '-' | '/'))) {
+        if tname.is_empty()
+            || tname
+                .chars()
+                .any(|c| !(c.is_alphanumeric() || matches!(c, '_' | '-' | '/')))
+        {
             return Err(format!(
                 "schema: type name {tname:?} in scope {scope} must be a tag (letters, digits, _, - or /)"
             ));
         }
         // Tags match case-insensitively, so two type names that differ only
         // by case would both match one tag.
-        if let Some((prev, _)) = out.iter().find(|(t, _)| t.to_lowercase() == tname.to_lowercase()) {
-            return Err(format!("schema: types {prev} and {tname} in scope {scope} name the same type"));
+        if let Some((prev, _)) = out
+            .iter()
+            .find(|(t, _)| t.to_lowercase() == tname.to_lowercase())
+        {
+            return Err(format!(
+                "schema: types {prev} and {tname} in scope {scope} name the same type"
+            ));
         }
         let where_ = format!("type {tname} in scope {scope}");
         let fields = match tv {
@@ -394,7 +413,11 @@ fn parse_types(v: &Yaml, scope: &str) -> Result<Types, String> {
 
 fn parse_field(name: &str, spec: &Yaml, type_where: &str) -> Result<Field, String> {
     let where_ = format!("field {name} of {type_where}");
-    let mut f = Field { required: false, kind: None, values: None };
+    let mut f = Field {
+        required: false,
+        kind: None,
+        values: None,
+    };
     let h = match spec {
         Yaml::Null => return Ok(f),
         Yaml::Hash(h) => h,
@@ -404,7 +427,11 @@ fn parse_field(name: &str, spec: &Yaml, type_where: &str) -> Result<Field, Strin
         match key(k)? {
             "required" => match v {
                 Yaml::Boolean(b) => f.required = *b,
-                _ => return Err(format!("schema: required must be true or false in {where_}")),
+                _ => {
+                    return Err(format!(
+                        "schema: required must be true or false in {where_}"
+                    ));
+                }
             },
             "kind" => {
                 let s = string(v, &format!("kind in {where_}"))?;

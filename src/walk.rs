@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Component, Path, PathBuf};
 
 use crate::check::Problem;
-use crate::schema::{lc, logical_cwd, normalise, Schema};
+use crate::schema::{Schema, lc, logical_cwd, normalise};
 
 pub struct Target {
     /// The path as the user typed it, joined with the names walked.
@@ -60,7 +60,13 @@ fn is_md(p: &Path) -> bool {
 }
 
 fn io_problem(path: &Path, field: &str, msg: String) -> Problem {
-    Problem { path: path.to_path_buf(), line: 1, field: field.to_string(), msg, kind: "io" }
+    Problem {
+        path: path.to_path_buf(),
+        line: 1,
+        field: field.to_string(),
+        msg,
+        kind: "io",
+    }
 }
 
 /// Resolves one argument and adds the notes under it to `out`.
@@ -109,10 +115,15 @@ pub fn collect(
 
     // A nested repo (or worktree) on the way down is its own vault. Check
     // from the root down, so the first repo found is the one named.
-    let mut chain: Vec<&Path> = canon.ancestors().take_while(|a| a.starts_with(&s.root_real)).collect();
+    let mut chain: Vec<&Path> = canon
+        .ancestors()
+        .take_while(|a| a.starts_with(&s.root_real))
+        .collect();
     chain.reverse();
     for dir in chain {
-        let Ok(r) = dir.strip_prefix(&s.root_real) else { continue };
+        let Ok(r) = dir.strip_prefix(&s.root_real) else {
+            continue;
+        };
         if !r.as_os_str().is_empty() && is_nested_repo(dir, &lc(r), s) {
             say!("vault-schema: skipped {shown} (git repo)");
             return Ok(());
@@ -123,7 +134,11 @@ pub fn collect(
     if meta.is_dir() {
         walk_dir(&canon, &rel, &typed, s, out, problems, true);
     } else if meta.is_file() && is_md(&canon) {
-        out.push(Target { display: typed, path: canon, rel_lc: rel });
+        out.push(Target {
+            display: typed,
+            path: canon,
+            rel_lc: rel,
+        });
     }
     Ok(())
 }
@@ -175,13 +190,28 @@ pub fn walk_dir(
         if ft.is_dir() {
             if is_nested_repo(&ent.path(), &child_rel, s) {
                 if say_skips {
-                    say!("vault-schema: skipped {} (git repo)", child_display.display());
+                    say!(
+                        "vault-schema: skipped {} (git repo)",
+                        child_display.display()
+                    );
                 }
                 continue;
             }
-            walk_dir(&ent.path(), &child_rel, &child_display, s, out, problems, say_skips);
+            walk_dir(
+                &ent.path(),
+                &child_rel,
+                &child_display,
+                s,
+                out,
+                problems,
+                say_skips,
+            );
         } else if ft.is_file() && is_md(Path::new(&name)) {
-            out.push(Target { display: child_display, path: ent.path(), rel_lc: child_rel });
+            out.push(Target {
+                display: child_display,
+                path: ent.path(),
+                rel_lc: child_rel,
+            });
         }
     }
 }
